@@ -1,11 +1,23 @@
+import 'package:kasirku/extentions/currency_extension.dart';
+import 'package:kasirku/models/product_model.dart';
+import 'package:kasirku/pages/edit_produk.dart';
+import 'package:kasirku/providers/cart_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kasirku/colors.dart';
 import 'package:kasirku/components/components.dart';
+import 'package:provider/provider.dart';
 
 class CardProduct extends StatelessWidget {
-  const new({super.key, this.isProductPage = false});
+  const new({
+    super.key,
+    this.isProductPage = false,
+    required this.data,
+    this.qty = 1,
+  });
 
   final bool isProductPage;
+  final ProductModel data;
+  final double qty;
 
   @override
   Widget build(BuildContext context) {
@@ -29,22 +41,19 @@ class CardProduct extends StatelessWidget {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(10),
-                child: Image.network(
-                  'https://ui-avatars.com/api/?name=Kopi+Aren&background=random',
-                  fit: BoxFit.cover,
-                ),
+                child: Image.network(data.image, fit: BoxFit.cover),
               ),
             ),
           ),
           SizedBox(height: 4),
           RegularText(
-            text: 'Kopi Aren',
+            text: data.name,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.start,
           ),
           SizedBox(height: 2),
-          SubtitleText(text: '25.000 / pcs'),
+          SubtitleText(text: '${data.price.currency} / ${data.unit}'),
           SizedBox(height: 8),
           isProductPage
               ? SizedBox(
@@ -67,7 +76,16 @@ class CardProduct extends StatelessWidget {
                       ),
                       Expanded(
                         child: ElevatedButton(
-                          onPressed: () {},
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) {
+                                  return ManagePage(produk: 'Buah Mangga');
+                                },
+                              ),
+                            );
+                          },
                           style: ElevatedButton.styleFrom(
                             padding: EdgeInsets.zero,
                             shape: RoundedRectangleBorder(
@@ -83,7 +101,9 @@ class CardProduct extends StatelessWidget {
               : SizedBox(
                   height: 32,
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      context.read<CartProvider>().addToCart(data);
+                    },
                     style: ElevatedButton.styleFrom(
                       padding: EdgeInsets.zero,
                       shape: RoundedRectangleBorder(

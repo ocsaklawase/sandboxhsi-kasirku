@@ -13,7 +13,7 @@ class MainPage extends StatefulWidget {
 }
 
 class _MainPageState extends State<MainPage> {
-  int currentIndex = 3;
+  int currentIndex = 0;
 
   Widget get pages {
     switch (currentIndex) {
