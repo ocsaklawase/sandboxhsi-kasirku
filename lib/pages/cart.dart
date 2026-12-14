@@ -2,12 +2,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:kasirku/colors.dart';
 import 'package:kasirku/components/components.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:provider/provider.dart';
+import 'package:kasirku/providers/cart_provider.dart';
+import 'package:kasirku/extentions/currency_extension.dart';
+
+part 'sections/cart_item.dart';
+part 'sections/cart_payment.dart';
+part 'sections/cart_discount.dart';
 
 class CartPage extends StatelessWidget {
   const CartPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final cart = context.watch<CartProvider>();
     return Scaffold(
       appBar: AppBar(title: Text('Daftar Pesanan')),
       body: SingleChildScrollView(
@@ -26,21 +34,32 @@ class CartPage extends StatelessWidget {
                     text: '+ Diskon',
                     color: AppColors.primary,
                   ),
-                  onTap: () {},
+                  onTap: () {
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      builder: (context) {
+                        return _BottomSheetDiscountSection();
+                      },
+                    );
+                  },
                 ),
               ],
             ),
             Divider(),
-            _buildPesanan(),
+            _ItemCheckoutSection(),
             Divider(),
             SubtitleText(text: 'Detail Transaksi'),
             Divider(),
             Column(
               spacing: 8,
               children: [
-                _buildTile(title: 'Jumlah pesanan', value: '4'),
-                _buildTile(title: 'Subtotal', value: 'Rp 100.000'),
-                _buildTile(title: 'Pajak', value: 'Rp 0'),
+                _buildTile(title: 'Jumlah pesanan', value: '${cart.totalQty}'),
+                _buildTile(
+                  title: 'Subtotal',
+                  value: cart.subtotalPrice.currency,
+                ),
+                _buildTile(title: 'Pajak', value: cart.pajak.currency),
                 _buildTile(title: 'Diskon', value: 'Rp 0'),
               ],
             ),
@@ -50,7 +69,7 @@ class CartPage extends StatelessWidget {
               spacing: 12,
               children: [
                 RegularText.semiBold('Estimasi Tagihan'),
-                RegularText.semiBold('Rp 100.000'),
+                RegularText.semiBold(cart.totalPrice.currency),
               ],
             ),
           ],
@@ -147,60 +166,6 @@ class CartPage extends StatelessWidget {
         RegularText(text: title),
         RegularText.semiBold(value),
       ],
-    );
-  }
-
-  Widget _buildPesanan() {
-    return ListView.separated(
-      shrinkWrap: true,
-      physics: NeverScrollableScrollPhysics(),
-      itemBuilder: (context, index) {
-        return Row(
-          spacing: 12,
-          children: [
-            Container(
-              width: 45,
-              height: 45,
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: AppColors.secondary.withValues(alpha: .3),
-                ),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: Image.network(
-                  'https://ui-avatars.com/api/?name=Kopi+Aren&background=random',
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 2,
-                children: [
-                  RegularText.semiBold('Kopi Aren'),
-                  RegularText(text: '25.000 / pcs'),
-                ],
-              ),
-            ),
-            InkWell(
-              onTap: () {},
-              child: Icon(LucideIcons.squareMinus, color: AppColors.primary),
-            ),
-            RegularText.semiBold('4'),
-            InkWell(
-              onTap: () {},
-              child: Icon(LucideIcons.squarePlus, color: AppColors.primary),
-            ),
-          ],
-        );
-      },
-      separatorBuilder: (context, index) {
-        return SizedBox(height: 12);
-      },
-      itemCount: 1,
     );
   }
 }

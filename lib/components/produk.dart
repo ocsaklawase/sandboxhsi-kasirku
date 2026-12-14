@@ -2,6 +2,7 @@ import 'package:kasirku/extentions/currency_extension.dart';
 import 'package:kasirku/models/product_model.dart';
 import 'package:kasirku/pages/edit_produk.dart';
 import 'package:kasirku/providers/cart_provider.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kasirku/colors.dart';
 import 'package:kasirku/components/components.dart';
@@ -98,11 +99,55 @@ class CardProduct extends StatelessWidget {
                     ],
                   ),
                 )
+              : qty > 0
+              ? Container(
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: AppColors.secondary.withValues(alpha: .3),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: Size(32, 36),
+                          padding: EdgeInsets.all(6),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        onPressed: () {
+                          context.read<CartProvider>().removeFromCart(data.id);
+                        },
+                        child: Icon(LucideIcons.minus),
+                      ),
+                      Expanded(
+                        child: Text('$qty', textAlign: TextAlign.center),
+                      ),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: Size(32, 36),
+                          padding: EdgeInsets.all(6),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        onPressed: () {
+                          context.read<CartProvider>().incrementProduct(
+                            data.id,
+                          );
+                        },
+                        child: Icon(LucideIcons.plus),
+                      ),
+                    ],
+                  ),
+                )
               : SizedBox(
                   height: 32,
                   child: ElevatedButton(
                     onPressed: () {
-                      context.read<CartProvider>().addToCart(data);
+                      context.read<CartProvider>().addToCart(data.toCart());
                     },
                     style: ElevatedButton.styleFrom(
                       padding: EdgeInsets.zero,
